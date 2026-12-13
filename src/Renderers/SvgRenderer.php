@@ -8,6 +8,8 @@ use Picqer\Barcode\Exceptions\InvalidOptionException;
 
 class SvgRenderer implements RendererInterface
 {
+    use HasMargins;
+
     /** @var array{int, int, int} */
     protected array $foregroundColor = [0, 0, 0];
     /** @var array{int, int, int}|null */
@@ -19,6 +21,8 @@ class SvgRenderer implements RendererInterface
 
     public function render(Barcode $barcode, float $width = 200, float $height = 30): string
     {
+        $canvasWidth = $width + 2 * $this->horizontalMargin;
+        $canvasHeight = $height + 2 * $this->verticalMargin;
         $widthFactor = $width / $barcode->getWidth();
 
         $svg = '';
@@ -26,7 +30,7 @@ class SvgRenderer implements RendererInterface
             $svg .= '<?xml version="1.0" standalone="no" ?>' . PHP_EOL;
             $svg .= '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">' . PHP_EOL;
         }
-        $svg .= '<svg width="' . $width . '" height="' . $height . '" viewBox="0 0 ' . $width . ' ' . $height . '" version="1.1" xmlns="http://www.w3.org/2000/svg">' . PHP_EOL;
+        $svg .= '<svg width="' . $canvasWidth . '" height="' . $canvasHeight . '" viewBox="0 0 ' . $canvasWidth . ' ' . $canvasHeight . '" version="1.1" xmlns="http://www.w3.org/2000/svg">' . PHP_EOL;
         $svg .= "\t" . '<desc>' . htmlspecialchars($barcode->getBarcode()) . '</desc>' . PHP_EOL;
 
         // Add background rectangle if backgroundColor is set
@@ -37,14 +41,14 @@ class SvgRenderer implements RendererInterface
         $svg .= "\t" . '<g id="bars" fill="rgb(' . implode(',', $this->foregroundColor) . ')" stroke="none">' . PHP_EOL;
 
         // print bars
-        $positionHorizontal = 0;
+        $positionHorizontal = $this->horizontalMargin;
         /** @var BarcodeBar $bar */
         foreach ($barcode->getBars() as $bar) {
             $barWidth = round(($bar->getWidth() * $widthFactor), 3);
             $barHeight = round(($bar->getHeight() * $height / $barcode->getHeight()), 3);
 
             if ($bar->isBar() && $barWidth > 0) {
-                $positionVertical = round(($bar->getPositionVertical() * $height / $barcode->getHeight()), 3);
+                $positionVertical = $this->verticalMargin + round(($bar->getPositionVertical() * $height / $barcode->getHeight()), 3);
                 // draw a vertical bar
                 $svg .= "\t\t" . '<rect x="' . $positionHorizontal . '" y="' . $positionVertical . '" width="' . $barWidth . '" height="' . $barHeight . '" />' . PHP_EOL;
             }
