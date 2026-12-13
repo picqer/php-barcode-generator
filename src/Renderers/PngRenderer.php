@@ -11,6 +11,8 @@ use Picqer\Barcode\Exceptions\BarcodeException;
 
 class PngRenderer implements RendererInterface
 {
+    use HasMargins;
+
     /** @var array{int<0, 255>, int<0, 255>, int<0, 255>} */
     protected array $foregroundColor = [0, 0, 0];
     /** @var array{int<0, 255>, int<0, 255>, int<0, 255>}|null */
@@ -59,32 +61,35 @@ class PngRenderer implements RendererInterface
         $width = (int)round($width);
         $height = (int)round($height);
 
+        $canvasWidth = $width + 2 * $this->horizontalMargin;
+        $canvasHeight = $height + 2 * $this->verticalMargin;
         $widthFactor = $width / $barcode->getWidth();
 
         if ($this->useImagick) {
-            $image = $this->createImagickImageObject($width, $height);
+            $image = $this->createImagickImageObject($canvasWidth, $canvasHeight);
             $imagickBarsShape = new ImagickDraw();
             $imagickBarsShape->setFillColor(new ImagickPixel('rgb(' . implode(',', $this->foregroundColor) .')'));
         } else {
-            $image = $this->createGdImageObject($width, $height);
+            $image = $this->createGdImageObject($canvasWidth, $canvasHeight);
             $gdForegroundColor = $this->allocateGdColor($image, $this->foregroundColor);
         }
 
         // print bars
-        $positionHorizontal = 0;
+        $positionHorizontal = $this->horizontalMargin;
         /** @var BarcodeBar $bar */
         foreach ($barcode->getBars() as $bar) {
             $barWidth = $bar->getWidth() * $widthFactor;
 
             if ($bar->isBar() && $barWidth > 0) {
-                $y = (int)round(($bar->getPositionVertical() * $height / $barcode->getHeight()));
+                $y = $this->verticalMargin + (int)round(($bar->getPositionVertical() * $height / $barcode->getHeight()));
                 $barHeight = (int)round(($bar->getHeight() * $height / $barcode->getHeight()));
 
-                // draw a vertical bar
+                // Both backends include the end pixel. Keep the original clipping at the barcode edge.
+                $bottom = min($y + $barHeight, $this->verticalMargin + $height - 1);
                 if ($this->useImagick) {
-                    $imagickBarsShape->rectangle((int)round($positionHorizontal), $y, (int)round($positionHorizontal + $barWidth - 1), ($y + $barHeight));
+                    $imagickBarsShape->rectangle((int)round($positionHorizontal), $y, (int)round($positionHorizontal + $barWidth - 1), $bottom);
                 } else {
-                    \imagefilledrectangle($image, (int)round($positionHorizontal), $y, (int)round($positionHorizontal + $barWidth - 1), ($y + $barHeight), $gdForegroundColor);
+                    \imagefilledrectangle($image, (int)round($positionHorizontal), $y, (int)round($positionHorizontal + $barWidth - 1), $bottom, $gdForegroundColor);
                 }
             }
             $positionHorizontal += $barWidth;

@@ -7,6 +7,8 @@ use Picqer\Barcode\BarcodeBar;
 
 class DynamicHtmlRenderer implements RendererInterface
 {
+    use HasMargins;
+
     protected const WIDTH_PRECISION = 6;
 
     /** @var array{int, int, int} */
@@ -17,7 +19,13 @@ class DynamicHtmlRenderer implements RendererInterface
     // Width and height are ignored in this renderer
     public function render(Barcode $barcode, float $width = 200, float $height = 30): string
     {
-        $html = '<div style="font-size:0;position:relative;width:100%;height:100%' . ($this->backgroundColor ? ';background-color:rgb(' . implode(',', $this->backgroundColor) . ')' : '') . '">' . PHP_EOL;
+        $hasMargins = $this->horizontalMargin > 0 || $this->verticalMargin > 0;
+
+        $html = '<div style="font-size:0;position:relative;width:100%;height:100%' . ($this->backgroundColor ? ';background-color:rgb(' . implode(',', $this->backgroundColor) . ')' : '') . ($hasMargins ? ';box-sizing:border-box;padding:' . $this->verticalMargin . 'px ' . $this->horizontalMargin . 'px' : '') . '">' . PHP_EOL;
+        if ($hasMargins) {
+            // Bars are positioned in percentages of this inner area, which excludes the margins
+            $html .= '<div style="position:relative;width:100%;height:100%">' . PHP_EOL;
+        }
 
         $positionHorizontal = 0;
         /** @var BarcodeBar $bar */
@@ -35,6 +43,9 @@ class DynamicHtmlRenderer implements RendererInterface
             $positionHorizontal += $barWidth;
         }
 
+        if ($hasMargins) {
+            $html .= '</div>' . PHP_EOL;
+        }
         $html .= '</div>' . PHP_EOL;
 
         return $html;
