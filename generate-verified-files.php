@@ -18,6 +18,10 @@ $svgRendererRed = new Picqer\Barcode\Renderers\SvgRenderer();
 $svgRendererRed->setBackgroundColor([255, 0, 0]);
 file_put_contents('tests/verified-files/081231723897-ean13-red-background.svg', $svgRendererRed->render($barcode, $barcode->getWidth() * 2));
 
+$svgRendererMargins = new Picqer\Barcode\Renderers\SvgRenderer();
+$svgRendererMargins->setBackgroundColor([230, 230, 230])->setMargins(20, 10);
+file_put_contents('tests/verified-files/081231723897-ean13-margins.svg', $svgRendererMargins->render($barcode, $barcode->getWidth() * 2));
+
 $barcode = $typeEncoderCode128->getBarcode('081231723897');
 file_put_contents('tests/verified-files/081231723897-code128.html', $htmlRenderer->render($barcode, $barcode->getWidth() * 2));
 $htmlRendererRed = new Picqer\Barcode\Renderers\HtmlRenderer();
