@@ -8,6 +8,7 @@ use Picqer\Barcode\Renderers\JpgRenderer;
 use Picqer\Barcode\Renderers\PngRenderer;
 use Picqer\Barcode\Renderers\SvgRenderer;
 use Picqer\Barcode\Types\TypeCode128;
+use Picqer\Barcode\Types\TypeEan13;
 
 class RendererMarginsTest extends TestCase
 {
@@ -21,6 +22,14 @@ class RendererMarginsTest extends TestCase
         $this->assertStringContainsString('width="99" height="38" viewBox="0 0 99 38"', $svg);
         $this->assertStringContainsString('<rect x="10" y="4" width="2" height="30"', $svg);
         $this->assertSame($original, $renderer->setMargins(0)->render($barcode, $barcode->getWidth(), 30));
+    }
+
+    public function test_svg_margins_match_verified_example(): void
+    {
+        $barcode = (new TypeEan13())->getBarcode('081231723897');
+        $renderer = (new SvgRenderer())->setBackgroundColor([230, 230, 230])->setMargins(20, 10);
+
+        $this->assertStringEqualsFile('tests/verified-files/081231723897-ean13-margins.svg', $renderer->render($barcode, $barcode->getWidth() * 2));
     }
 
     public function test_png_margins_use_the_background_color(): void

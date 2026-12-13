@@ -109,6 +109,16 @@ $renderer->setMargins(20, 5); // 20 on each side, 5 above and below
 $png = $renderer->render($barcode, $barcode->getWidth() * 2, 40); // Adds 40 to the width and 10 to the height
 ```
 
+An SVG with margins of 20 horizontally and 10 vertically, with a grey background to make them visible:
+```php
+$renderer = new Picqer\Barcode\Renderers\SvgRenderer();
+$renderer->setBackgroundColor([230, 230, 230]);
+$renderer->setMargins(20, 10);
+file_put_contents('barcode.svg', $renderer->render($barcode, $barcode->getWidth() * 2));
+```
+
+![Barcode 081231723897 as EAN-13 with margins](tests/verified-files/081231723897-ean13-margins.svg)
+
 ### HTML
 Gives HTML to use inline in a full HTML document.
 ```php
