@@ -1,5 +1,6 @@
 <?php
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Picqer\Barcode\Barcode;
 use Picqer\Barcode\Exceptions\InvalidCharacterException;
@@ -13,9 +14,8 @@ class TypeUpcETest extends TestCase
 {
     /**
      * Vectors from GS1 General Specifications 24.0, figures 5.2.2.4.1-2 through 5.2.2.4.1-5.
-     *
-     * @dataProvider officialGs1Vectors
      */
+    #[DataProvider('officialGs1Vectors')]
     public function test_official_gs1_vectors(string $gtin12, string $upcE, string $expectedModules)
     {
         $this->assertSame($upcE, UpcEConverter::compress($gtin12));
@@ -44,9 +44,7 @@ class TypeUpcETest extends TestCase
         $this->assertSame('01213405', (new TypeUpcE())->getBarcode('0121340')->getBarcode());
     }
 
-    /**
-     * @dataProvider allCheckDigitParityVectors
-     */
+    #[DataProvider('allCheckDigitParityVectors')]
     public function test_all_check_digit_parity_patterns(string $upcE, string $expectedModules)
     {
         $barcode = (new TypeUpcE())->getBarcode($upcE);
@@ -55,9 +53,7 @@ class TypeUpcETest extends TestCase
         $this->assertSame($expectedModules, $this->getModuleSequence($barcode));
     }
 
-    /**
-     * @dataProvider invalidLengths
-     */
+    #[DataProvider('invalidLengths')]
     public function test_rejects_invalid_lengths(string $code)
     {
         $this->expectException(InvalidLengthException::class);
@@ -65,9 +61,7 @@ class TypeUpcETest extends TestCase
         (new TypeUpcE())->getBarcode($code);
     }
 
-    /**
-     * @dataProvider invalidCharacters
-     */
+    #[DataProvider('invalidCharacters')]
     public function test_rejects_non_numeric_input(string $code)
     {
         $this->expectException(InvalidCharacterException::class);
@@ -82,9 +76,7 @@ class TypeUpcETest extends TestCase
         (new TypeUpcE())->getBarcode('1123455');
     }
 
-    /**
-     * @dataProvider invalidZeroSuppressionValues
-     */
+    #[DataProvider('invalidZeroSuppressionValues')]
     public function test_rejects_invalid_zero_suppression_values(string $code)
     {
         $this->expectException(InvalidFormatException::class);
@@ -99,9 +91,7 @@ class TypeUpcETest extends TestCase
         (new TypeUpcE())->getBarcode('01234567890');
     }
 
-    /**
-     * @dataProvider invalidCheckDigits
-     */
+    #[DataProvider('invalidCheckDigits')]
     public function test_rejects_invalid_check_digits(string $code)
     {
         $this->expectException(InvalidCheckDigitException::class);

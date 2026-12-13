@@ -1,4 +1,7 @@
 parameters:
   paths:
     - src
-  level: 9
+  level: 10
+  phpVersion:
+    min: 80200
+    max: 80699

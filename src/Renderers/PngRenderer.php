@@ -11,9 +11,9 @@ use Picqer\Barcode\Exceptions\BarcodeException;
 
 class PngRenderer implements RendererInterface
 {
-    /** @var array{int, int, int} */
+    /** @var array{int<0, 255>, int<0, 255>, int<0, 255>} */
     protected array $foregroundColor = [0, 0, 0];
-    /** @var array{int, int, int}|null */
+    /** @var array{int<0, 255>, int<0, 255>, int<0, 255>}|null */
     protected ?array $backgroundColor = null;
 
     protected bool $useImagick;
@@ -109,25 +109,53 @@ class PngRenderer implements RendererInterface
     }
 
     // Use RGB color definitions, like [0, 0, 0] or [255, 255, 255]
-    /** @param array{int, int, int} $color */
+    /**
+     * @param array{int, int, int} $color
+     * @throws BarcodeException
+     */
     public function setForegroundColor(array $color): self
     {
+        self::assertValidColor($color);
         $this->foregroundColor = $color;
         return $this;
     }
 
     // Use RGB color definitions, like [0, 0, 0] or [255, 255, 255]
     // If no color is set, the background will be transparent
-    /** @param array{int, int, int}|null $color */
+    /**
+     * @param array{int, int, int}|null $color
+     * @throws BarcodeException
+     */
     public function setBackgroundColor(?array $color): self
     {
+        if ($color !== null) {
+            self::assertValidColor($color);
+        }
         $this->backgroundColor = $color;
         return $this;
+    }
+
+    /**
+     * @param array{int, int, int} $color
+     * @phpstan-assert array{int<0, 255>, int<0, 255>, int<0, 255>} $color
+     * @throws BarcodeException
+     */
+    private static function assertValidColor(array $color): void
+    {
+        foreach ($color as $value) {
+            if ($value < 0 || $value > 255) {
+                throw new BarcodeException('Color values must be between 0 and 255.');
+            }
+        }
     }
 
     /** @return \GdImage */
     protected function createGdImageObject(int $width, int $height)
     {
+        if ($width < 1 || $height < 1) {
+            throw new BarcodeException('Image width and height must be at least 1 pixel.');
+        }
+
         $image = \imagecreate($width, $height);
 
         if ($image === false) {
@@ -147,7 +175,7 @@ class PngRenderer implements RendererInterface
         return $image;
     }
 
-    /** @param array{int, int, int} $color */
+    /** @param array{int<0, 255>, int<0, 255>, int<0, 255>} $color */
     private function allocateGdColor(\GdImage $image, array $color): int
     {
         $allocatedColor = \imagecolorallocate($image, $color[0], $color[1], $color[2]);

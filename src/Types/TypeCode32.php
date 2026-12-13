@@ -78,11 +78,12 @@ class TypeCode32 extends TypeCode39
 
         // Convert code 32 into code 39.
         $code39   = '';
-        $codeElab = $code;
+        $codeElab = (int) $code;
 
         for ($e = 5; $e >= 0; --$e) {
-            $code39  .= $this->conversionTable32[intval($codeElab / pow(32, $e))];
-            $codeElab = $codeElab % pow(32, $e);
+            $divisor  = 32 ** $e;
+            $code39  .= $this->conversionTable32[intdiv($codeElab, $divisor)];
+            $codeElab %= $divisor;
         }
 
         // Return barcode data for code 39.

@@ -304,40 +304,29 @@ class TypeIntelligentMailBarcode implements TypeInterface
             8,
             10
         ];
-        $code_arr = explode('-', $code);
-        $tracking_number = $code_arr[0];
-        if (isset($code_arr[1])) {
-            $routing_code = $code_arr[1];
-        } else {
-            $routing_code = '';
+        // tracking number (at least 2 digits), optionally followed by a dash and the routing code
+        if (preg_match('/^(\d)(\d)(\d*)(?:-(\d+))?$/', $code, $matches) !== 1) {
+            throw new BarcodeException('Invalid IMB code: expected digits, optionally followed by a dash and a routing code');
         }
+        $routing_code = $matches[4] ?? null;
+
         // Conversion of Routing Code
-        switch (strlen($routing_code)) {
-            case 0:
-                $binary_code = '0';
-                break;
-
-            case 5:
-                $binary_code = bcadd($routing_code, '1');
-                break;
-
-            case 9:
-                $binary_code = bcadd($routing_code, '100001');
-                break;
-
-            case 11:
-                $binary_code = bcadd($routing_code, '1000100001');
-                break;
-
-            default:
-                throw new BarcodeException('Routing code unknown');
+        if ($routing_code === null) {
+            $binary_code = '0';
+        } else {
+            $binary_code = match (strlen($routing_code)) {
+                5 => bcadd($routing_code, '1'),
+                9 => bcadd($routing_code, '100001'),
+                11 => bcadd($routing_code, '1000100001'),
+                default => throw new BarcodeException('Routing code unknown'),
+            };
         }
 
-        $binary_code = bcmul($binary_code, strval(10));
-        $binary_code = bcadd($binary_code, $tracking_number[0]);
-        $binary_code = bcmul($binary_code, strval(5));
-        $binary_code = bcadd($binary_code, $tracking_number[1]);
-        $binary_code .= substr($tracking_number, 2, 18);
+        $binary_code = bcmul($binary_code, '10');
+        $binary_code = bcadd($binary_code, $matches[1]);
+        $binary_code = bcmul($binary_code, '5');
+        $binary_code = bcadd($binary_code, $matches[2]);
+        $binary_code .= substr($matches[3], 0, 18);
 
         // convert to hexadecimal
         $binary_code = $this->dec_to_hex($binary_code);
@@ -360,13 +349,13 @@ class TypeIntelligentMailBarcode implements TypeInterface
         // convert binary data to codewords
         $codewords = [];
         $data = $this->hex_to_dec($binary_code_102bit);
-        $codewords[0] = bcmod($data, strval(636)) * 2;
-        $data = bcdiv($data, strval(636));
+        $codewords[0] = (int) bcmod($data, '636') * 2;
+        $data = bcdiv($data, '636');
         for ($i = 1; $i < 9; ++$i) {
-            $codewords[$i] = bcmod($data, strval(1365));
-            $data = bcdiv($data, strval(1365));
+            $codewords[$i] = (int) bcmod($data, '1365');
+            $data = bcdiv($data, '1365');
         }
-        $codewords[9] = $data;
+        $codewords[9] = (int) $data;
         if (($fcs >> 10) == 1) {
             $codewords[9] += 659;
         }
@@ -501,7 +490,7 @@ class TypeIntelligentMailBarcode implements TypeInterface
         $bitval = '1';
         $len = strlen($hex);
         for ($pos = ($len - 1); $pos >= 0; --$pos) {
-            $dec = bcadd($dec, bcmul(strval(hexdec($hex[$pos])), strval($bitval)));
+            $dec = bcadd($dec, bcmul(strval(intval(hexdec($hex[$pos]))), $bitval));
             $bitval = bcmul($bitval, '16');
         }
 
