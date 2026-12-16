@@ -34,6 +34,10 @@ abstract class TypeEanUpcBase implements TypeInterface
             throw new InvalidLengthException('Barcode is longer than ' . $length . ' digits.');
         }
 
+        if (! ctype_digit($code)) {
+            throw new InvalidCharacterException('Only digits are allowed.');
+        }
+
         $dataLength = $length - 1;
 
         // Add zero padding in front
