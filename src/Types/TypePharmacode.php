@@ -3,6 +3,7 @@
 namespace Picqer\Barcode\Types;
 
 use Picqer\Barcode\Barcode;
+use Picqer\Barcode\Exceptions\InvalidLengthException;
 use Picqer\Barcode\Helpers\BinarySequenceConverter;
 
 /*
@@ -17,6 +18,10 @@ class TypePharmacode implements TypeInterface
         $originalCode = $code;
 
         $code = intval($code);
+
+        if ($code < 1) {
+            throw new InvalidLengthException('Pharmacode needs a number of 1 or larger');
+        }
 
         $seq = '';
         while ($code > 0) {
