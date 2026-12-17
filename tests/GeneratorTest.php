@@ -60,6 +60,30 @@ class GeneratorTest extends TestCase
         $generator->getBarcode('0049000004633', $generator::TYPE_EAN_13);
     }
 
+    public function test_ean13_generator_throws_exception_if_invalid_chars_are_used_in_first_half()
+    {
+        $this->expectException(Picqer\Barcode\Exceptions\InvalidCharacterException::class);
+
+        $generator = new Picqer\Barcode\BarcodeGeneratorSVG();
+        $generator->getBarcode('A1234567', $generator::TYPE_EAN_13);
+    }
+
+    public function test_ean13_generator_throws_exception_if_invalid_chars_are_used_at_start()
+    {
+        $this->expectException(Picqer\Barcode\Exceptions\InvalidCharacterException::class);
+
+        $generator = new Picqer\Barcode\BarcodeGeneratorSVG();
+        $generator->getBarcode('A12345678901', $generator::TYPE_EAN_13);
+    }
+
+    public function test_ean8_generator_throws_exception_if_invalid_chars_are_used_in_first_half()
+    {
+        $this->expectException(Picqer\Barcode\Exceptions\InvalidCharacterException::class);
+
+        $generator = new Picqer\Barcode\BarcodeGeneratorSVG();
+        $generator->getBarcode('A123456', $generator::TYPE_EAN_8);
+    }
+
     public function test_generator_throws_unknown_type_exceptions()
     {
         $this->expectException(Picqer\Barcode\Exceptions\UnknownTypeException::class);
