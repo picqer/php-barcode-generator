@@ -106,6 +106,9 @@ class TypeCode11 implements TypeInterface
             }
         }
         $checksum %= 11;
+        if ($checksum == 10) {
+            $checksum = '-';
+        }
 
         return (string)$checksum;
     }
