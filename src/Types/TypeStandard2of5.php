@@ -55,13 +55,14 @@ class TypeStandard2of5 implements TypeInterface
      */
     protected function checksum_s25(string $code): string
     {
+        // weight 3 starts at the rightmost digit, so a leading zero does not change the result
         $len = strlen($code);
         $sum = 0;
-        for ($i = 0; $i < $len; $i += 2) {
+        for ($i = $len - 1; $i >= 0; $i -= 2) {
             $sum += intval($code[$i]);
         }
         $sum *= 3;
-        for ($i = 1; $i < $len; $i += 2) {
+        for ($i = $len - 2; $i >= 0; $i -= 2) {
             $sum += intval($code[$i]);
         }
         $r = $sum % 10;
