@@ -13,6 +13,7 @@ namespace Picqer\Barcode\Types;
 
 use Picqer\Barcode\Barcode;
 use Picqer\Barcode\BarcodeBar;
+use Picqer\Barcode\Exceptions\InvalidCharacterException;
 
 class TypePostnet implements TypeInterface
 {
@@ -33,6 +34,10 @@ class TypePostnet implements TypeInterface
     public function getBarcode(string $code): Barcode
     {
         $code = str_replace(['-', ' '], '', $code);
+        if (preg_match('/[^0-9]/', $code)) {
+            throw new InvalidCharacterException('Only digits are allowed.');
+        }
+
         $len = strlen($code);
 
         $barcode = new Barcode($code);
