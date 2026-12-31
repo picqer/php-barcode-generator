@@ -12,6 +12,7 @@ namespace Picqer\Barcode\Types;
 
 use Picqer\Barcode\Barcode;
 use Picqer\Barcode\BarcodeBar;
+use Picqer\Barcode\Exceptions\InvalidCharacterException;
 
 class TypeRms4cc implements TypeInterface
 {
@@ -64,6 +65,10 @@ class TypeRms4cc implements TypeInterface
         ];
 
         $code = strtoupper($code);
+        if (preg_match('/[^0-9A-Z]/', $code)) {
+            throw new InvalidCharacterException('Only digits and letters are allowed.');
+        }
+
         $len = strlen($code);
 
         $barcode = new Barcode($code);
